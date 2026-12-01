@@ -713,6 +713,7 @@ const TOTAL = 8;
 const FLOOR_HEIGHT = 220;
 const ANIM_MS = 850;
 const WIDE_FLOORS = new Set([1, 2, 3, 4, 5, 6]); // Viviendas, Edificios, Naves, Patologías, Obras especiales, Clientes
+const SLOGAN = "Estructura, cálculo y confianza.";
 
 // ─── Utilidades de color: derivan la paleta clara de cada piso a partir de
 // su acento, mezclando hacia blanco/negro en vez de codear ~30 colores a mano.
@@ -729,7 +730,7 @@ function mix(hex, target, t) {
 }
 
 const floors = [
-  { number: 8, label: "ÁTICO",   title: "Visión",                   subtitle: "Donde todo comienza",              description: "Cada gran proyecto nace de una idea en las alturas. Diseñamos el futuro desde la perspectiva más amplia.", accent: "#c8a96e", bg: "#0c0a06", text: "#f5edd8", steel: "#6a5a3a" },
+  { number: 8, label: "",   title: "Inicio",                   subtitle: "Donde todo comienza",              description: "Cada gran proyecto nace de una idea en las alturas. Diseñamos el futuro desde la perspectiva más amplia.", accent: "#c8a96e", bg: "#0c0a06", text: "#f5edd8", steel: "#6a5a3a" },
   { number: 7, label: "PISO 7",  title: "Viviendas",                subtitle: "Diseño y cálculo habitacional",    description: "Calculamos y proyectamos estructuras para viviendas unifamiliares y multifamiliares. Desde la fundación hasta la cubierta, cada detalle importa.", accent: "#b87a5a", bg: "#100806", text: "#f5e0d8", steel: "#6a3a2a" },
   { number: 6, label: "PISO 6",  title: "Edificios",                subtitle: "Estructuras en altura",            description: "Diseño estructural para edificios en altura. Sistemas de hormigón armado y acero que cumplen con las máximas exigencias sísmicas y normativas vigentes.", accent: "#5a9ab0", bg: "#05090e", text: "#d8eef5", steel: "#2a5a6a" },
   { number: 5, label: "PISO 5",  title: "Naves industriales",       lines: ["NAVES", "INDUSTRIALES"],        subtitle: "Galpones y estructuras metálicas", description: "Galpones, depósitos y plantas industriales. Estructuras metálicas livianas y pesadas diseñadas para maximizar la funcionalidad y minimizar los costos.", accent: "#9a9a7a", bg: "#090906", text: "#f0f0e0", steel: "#5a5a3a" },
@@ -1325,8 +1326,12 @@ export default function App() {
         <div
           key={display}
           style={{
-            maxWidth: WIDE_FLOORS.has(display) ? "920px" : "480px", width: "100%",
-            margin: mobile ? "auto 0" : 0,
+            maxWidth: (WIDE_FLOORS.has(display) || display === 0) ? "920px" : "480px", width: "100%",
+            margin: mobile ? "auto 0" : (display === 0 ? "0 auto" : 0),
+            display: display === 0 ? "flex" : undefined,
+            flexDirection: display === 0 ? "column" : undefined,
+            alignItems: display === 0 ? "center" : undefined,
+            textAlign: display === 0 ? "center" : undefined,
             animation: transitioning
               ? `${direction === "down" ? "exitUp" : "exitDown"} 0.28s ease forwards`
               : `${direction === "down" ? "enterUp" : "enterDown"} 0.6s cubic-bezier(0.16,1,0.3,1) forwards`,
@@ -1346,34 +1351,65 @@ export default function App() {
             <ClientsBelt accent={floor.accent} steel={floor.steel} text={floor.text} bg={floor.bg} mode={mode} mobile={mobile} />
           ) : (
             <>
-              <div style={{
-                fontFamily: "'Courier New', monospace", fontSize: "10px",
-                letterSpacing: "0.28em", color: floor.steel, marginBottom: "1rem",
-                display: "flex", alignItems: "center", gap: "10px",
-              }}>
-                <span style={{ width:"24px", height:"1px", background:floor.accent, opacity:0.7, display:"inline-block" }}/>
-                {floor.label}
-              </div>
+              {!!floor.label && (
+                <div style={{
+                  fontFamily: "'Courier New', monospace", fontSize: "10px",
+                  letterSpacing: "0.28em", color: floor.steel, marginBottom: "1rem",
+                  display: "flex", alignItems: "center", gap: "10px",
+                }}>
+                  <span style={{ width:"24px", height:"1px", background:floor.accent, opacity:0.7, display:"inline-block" }}/>
+                  {floor.label}
+                </div>
+              )}
 
-              <h1 style={{
-                fontSize: mobile ? "clamp(32px, 10vw, 48px)" : "clamp(44px, 5.5vw, 72px)", fontWeight: "normal",
-                overflowWrap: "break-word",
-                color: floor.text, margin: "0 0 1rem",
-                lineHeight: 0.95, letterSpacing: "-0.03em",
-              }}>{floor.title}</h1>
+              {floor.title === "Inicio" ? (
+                <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
+                  <div style={{
+                    width: mobile ? "clamp(260px, 78vw, 440px)" : "clamp(360px, 46vw, 760px)", aspectRatio: "1536 / 500",
+                    WebkitMaskImage: "url(/logo-final.png)", maskImage: "url(/logo-final.png)",
+                    WebkitMaskSize: "contain", maskSize: "contain",
+                    WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
+                    WebkitMaskPosition: "center", maskPosition: "center",
+                    background: "linear-gradient(135deg, #ffffff 0%, #b2b2b8 14%, #5c5c62 26%, #e8e8ec 36%, #3a3a3e 48%, #f5f5f8 60%, #4a4a50 72%, #d8d8dc 84%, #ffffff 100%)",
+                    backgroundSize: "260% 260%",
+                    animation: "metalShine 7s ease-in-out infinite",
+                    filter: "drop-shadow(0 2px 0 rgba(255,255,255,0.5)) drop-shadow(0 -2px 0 rgba(0,0,0,0.6)) drop-shadow(4px 7px 6px rgba(0,0,0,0.65)) drop-shadow(-2px -2px 2px rgba(255,255,255,0.45))",
+                    marginBottom: "1.4rem",
+                  }}/>
+                  <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px", marginBottom:"1.3rem" }}>
+                    <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
+                    <span style={{
+                      fontFamily:"Georgia, serif", fontStyle:"italic", fontSize: mobile ? "15px" : "18px",
+                      letterSpacing:"0.01em", color:floor.text, opacity:0.85,
+                    }}>{SLOGAN}</span>
+                    <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h1 style={{
+                    fontSize: mobile ? "clamp(32px, 10vw, 48px)" : "clamp(44px, 5.5vw, 72px)", fontWeight: "normal",
+                    overflowWrap: "break-word",
+                    color: floor.text, margin: "0 0 1rem",
+                    lineHeight: 0.95, letterSpacing: "-0.03em",
+                  }}>{floor.title}</h1>
 
-              <div style={{ display:"flex", alignItems:"center", gap:"10px", marginBottom:"1.3rem" }}>
-                <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
-                <span style={{
-                  fontFamily:"'Courier New', monospace", fontSize:"11px",
-                  letterSpacing:"0.16em", color:floor.accent, textTransform:"uppercase",
-                }}>{floor.subtitle}</span>
-              </div>
+                  <div style={{ display:"flex", alignItems:"center", gap:"10px", marginBottom:"1.3rem" }}>
+                    <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
+                    <span style={{
+                      fontFamily:"'Courier New', monospace", fontSize:"11px",
+                      letterSpacing:"0.16em", color:floor.accent, textTransform:"uppercase",
+                    }}>{floor.subtitle}</span>
+                  </div>
+                </>
+              )}
 
-              <p style={{
-                fontSize: mobile ? "15px" : "16px", color:floor.text, lineHeight: mobile ? "1.7" : "1.85",
-                margin: floor.title === "Contacto" ? "0 0 1.5rem" : "0 0 2.5rem", opacity:0.72, maxWidth:"380px",
-              }}>{floor.description}</p>
+              {floor.title !== "Inicio" && (
+                <p style={{
+                  fontSize: mobile ? "15px" : "16px", color:floor.text, lineHeight: mobile ? "1.7" : "1.85",
+                  margin: floor.title === "Contacto" ? "0 0 1.5rem" : "0 0 2.5rem", opacity:0.72, maxWidth:"380px",
+                }}>{floor.description}</p>
+              )}
 
               {floor.title === "Contacto" && (
                 <ContactForm floor={floor} mode={mode} mobile={mobile} whatsappUrl={WHATSAPP_URL} />
@@ -1471,6 +1507,7 @@ export default function App() {
         @keyframes enterDown { from{opacity:0;transform:translateY(-50px)} to{opacity:1;transform:translateY(0)} }
         @keyframes exitDown  { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(50px)} }
         @keyframes progress  { from{width:0%} to{width:100%} }
+        @keyframes metalShine { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
         button:focus { outline:none; }
       `}</style>
     </div>
