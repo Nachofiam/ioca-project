@@ -543,6 +543,7 @@ const PATOLOGIAS_DATA = [
 // Fuente: Contenido WEB - Version D.xlsx, Hoja1, filas 35–40.
 const OBRAS_ESPECIALES_DATA = [
   { cliente: "Nautico Cazal", obra: "Tablestacado", trabajo: "Verificación de estabilidad de talud", images: ["/images/obras/nautico-cazal-1.jpg"] },
+  { cliente: "Kronos / YPF", obra: "Derrik", ubicacion: "Ensenada, Complejo Industrial La Plata", model: "derrik" },
 ];
 
 function workSurface(item) {
