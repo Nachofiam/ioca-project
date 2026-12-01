@@ -550,8 +550,8 @@ const OBRAS_ESPECIALES_DATA = [
     "/images/obras/green-puentes-2.jpg",
     "/images/obras/green-puentes-3.jpg",
     "/images/obras/green-puentes-4.jpg",
-    "/images/obras/green-puentes-5.jpg",
   ] },
+  { cliente: "Balmar", obra: "Alcantarilla", model: "alcantarilla" },
 ];
 
 function workSurface(item) {
