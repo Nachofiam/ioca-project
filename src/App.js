@@ -540,6 +540,11 @@ const PATOLOGIAS_DATA = [
     images: ["/images/obras/armada-1.jpg", "/images/obras/armada-2.jpg"] },
 ];
 
+// Fuente: Contenido WEB - Version D.xlsx, Hoja1, filas 35–40.
+const OBRAS_ESPECIALES_DATA = [
+  { cliente: "Nautico Cazal", obra: "Tablestacado", trabajo: "Verificación de estabilidad de talud", images: ["/images/obras/nautico-cazal-1.jpg"] },
+];
+
 function workSurface(item) {
   return item.superficie || item.cantidad || (item.m2 != null ? `${item.m2} m²` : "");
 }
@@ -698,7 +703,7 @@ function WorksGrid({ floor, items, mode, mobile }) {
 const TOTAL = 8;
 const FLOOR_HEIGHT = 220;
 const ANIM_MS = 850;
-const WIDE_FLOORS = new Set([1, 2, 3, 4, 6]); // Viviendas, Edificios, Naves, Patologías, Clientes
+const WIDE_FLOORS = new Set([1, 2, 3, 4, 5, 6]); // Viviendas, Edificios, Naves, Patologías, Obras especiales, Clientes
 
 // ─── Utilidades de color: derivan la paleta clara de cada piso a partir de
 // su acento, mezclando hacia blanco/negro en vez de codear ~30 colores a mano.
@@ -1326,6 +1331,8 @@ export default function App() {
             <WorksGrid floor={floor} items={NAVES_DATA} mode={mode} mobile={mobile} />
           ) : display === 4 ? (
             <WorksGrid floor={floor} items={PATOLOGIAS_DATA} mode={mode} mobile={mobile} />
+          ) : display === 5 ? (
+            <WorksGrid floor={floor} items={OBRAS_ESPECIALES_DATA} mode={mode} mobile={mobile} />
           ) : display === 6 ? (
             <ClientsBelt accent={floor.accent} steel={floor.steel} text={floor.text} bg={floor.bg} mode={mode} mobile={mobile} />
           ) : (
