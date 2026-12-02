@@ -331,7 +331,7 @@ function ClientsBelt({ accent, steel, text, bg, mode, mobile }) {
               position:"absolute", top:"14px", right:"14px",
               width:"26px", height:"26px", display:"flex", alignItems:"center", justifyContent:"center",
               background:"transparent", border:`1px solid ${selected.color}55`,
-              color:selected.color, fontFamily:"'Courier New', monospace", fontSize:"14px",
+              color:selected.color, fontFamily:"'Courier New', monospace", fontSize: mobile ? "22px" : "14px",
               lineHeight:1, cursor:"pointer",
             }}>×</button>
             <div style={{
@@ -659,7 +659,7 @@ function WorksGrid({ floor, items, mode, mobile }) {
               position:"absolute", top:"14px", right:"14px",
               width:"26px", height:"26px", display:"flex", alignItems:"center", justifyContent:"center",
               background:"transparent", border:`1px solid ${accent}55`,
-              color:accent, fontFamily:"'Courier New', monospace", fontSize:"14px",
+              color:accent, fontFamily:"'Courier New', monospace", fontSize: mobile ? "22px" : "14px",
               lineHeight:1, cursor:"pointer",
             }}>×</button>
             <div style={{ fontFamily:"'Courier New', monospace", fontSize:"12px", letterSpacing:"0.2em", color:accent, marginBottom:"8px", textTransform:"uppercase" }}>Ficha técnica</div>
@@ -1364,6 +1364,12 @@ export default function App() {
 
               {floor.title === "Inicio" ? (
                 <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
+                  {/* fila fantasma: misma altura que la frase real, para que el logo quede centrado entre las barras en vez de todo el bloque */}
+                  <div aria-hidden="true" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px", marginBottom:"1.4rem", visibility:"hidden" }}>
+                    <div style={{ width:"36px", height:"1.5px" }}/>
+                    <span style={{ fontFamily:"Georgia, serif", fontStyle:"italic", fontSize: mobile ? "15px" : "18px", letterSpacing:"0.01em" }}>{SLOGAN}</span>
+                    <div style={{ width:"36px", height:"1.5px" }}/>
+                  </div>
                   <div style={{
                     width: mobile ? "clamp(260px, 78vw, 440px)" : "clamp(360px, 46vw, 760px)", aspectRatio: "1536 / 500",
                     WebkitMaskImage: "url(/logo-final.png)", maskImage: "url(/logo-final.png)",
@@ -1376,7 +1382,7 @@ export default function App() {
                     filter: "drop-shadow(0 2px 0 rgba(255,255,255,0.5)) drop-shadow(0 -2px 0 rgba(0,0,0,0.6)) drop-shadow(4px 7px 6px rgba(0,0,0,0.65)) drop-shadow(-2px -2px 2px rgba(255,255,255,0.45))",
                     marginBottom: "1.4rem",
                   }}/>
-                  <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px", marginBottom:"1.3rem" }}>
+                  <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px" }}>
                     <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
                     <span style={{
                       fontFamily:"Georgia, serif", fontStyle:"italic", fontSize: mobile ? "15px" : "18px",
