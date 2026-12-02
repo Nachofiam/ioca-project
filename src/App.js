@@ -1163,6 +1163,19 @@ export default function App() {
         transition: "background 0.9s ease",
       }} />
 
+      {floor.title === "Inicio" && (
+        <div style={{
+          position: "fixed", top: mobile ? "92px" : "190px", left: mobile ? 0 : "310px", right: 0,
+          display: "flex", justifyContent: "center", gap: "1.5rem", zIndex: 20, pointerEvents: "none",
+          fontFamily: "'Courier New', monospace", fontSize: "10px",
+          color: floor.steel, letterSpacing: "0.12em", opacity: 0.5,
+        }}>
+          <span>NIV. {String(floor.number).padStart(2,"0")}</span>
+          <span>+{(floor.number*3.5).toFixed(2)} m</span>
+          <span>COTA ±0.00</span>
+        </div>
+      )}
+
       {mobile ? (
         <>
           {/* Barra superior (celular) */}
@@ -1421,15 +1434,17 @@ export default function App() {
                 <ContactForm floor={floor} mode={mode} mobile={mobile} whatsappUrl={WHATSAPP_URL} />
               )}
 
-              <div style={{
-                fontFamily:"'Courier New', monospace", fontSize:"10px",
-                color:floor.steel, letterSpacing:"0.12em",
-                display:"flex", gap:"1.5rem", opacity:0.5,
-              }}>
-                <span>NIV. {String(floor.number).padStart(2,"0")}</span>
-                <span>+{(floor.number*3.5).toFixed(2)} m</span>
-                <span>COTA ±0.00</span>
-              </div>
+              {floor.title !== "Inicio" && (
+                <div style={{
+                  fontFamily:"'Courier New', monospace", fontSize:"10px",
+                  color:floor.steel, letterSpacing:"0.12em",
+                  display:"flex", gap:"1.5rem", opacity:0.5,
+                }}>
+                  <span>NIV. {String(floor.number).padStart(2,"0")}</span>
+                  <span>+{(floor.number*3.5).toFixed(2)} m</span>
+                  <span>COTA ±0.00</span>
+                </div>
+              )}
             </>
           )}
         </div>
