@@ -149,10 +149,6 @@ function Gear({ cx, cy, paused }) {
 
 function ClientsBelt({ accent, steel, text, bg, mode, mobile }) {
   const { VW, VH, TX, TXR, VCY, OT, IT, OB, IB, STRAIGHT, N_TEETH, VIGA_X_L, VIGA_X_R } = beltGeometry(mobile ? 460 : 1000);
-  const modalBg = mode === "light" ? "#faf9f6" : "#0d0c14";
-  const headingColor = mode === "light" ? "#1a1a1a" : "#f5f5f5";
-  const bodyDim = mode === "light" ? "rgba(0,0,0,0.65)" : "rgba(255,255,255,0.65)";
-  const [selected, setSelected] = React.useState(null);
   const [offset,   setOffset]   = React.useState(0);
   const pausedRef   = React.useRef(false);
   const rafRef      = React.useRef(null);
@@ -175,17 +171,10 @@ function ClientsBelt({ accent, steel, text, bg, mode, mobile }) {
 
   // Pause only when hovering a card
   const handleCardEnter = () => { pausedRef.current = true; };
-  const handleCardLeave = () => { if (!selected) pausedRef.current = false; };
-
-  // Resume belt when modal closes
-  const closeModal = React.useCallback(() => {
-    setSelected(null);
-    pausedRef.current = false;
-  }, []);
-  useEscape(!!selected, closeModal);
+  const handleCardLeave = () => { pausedRef.current = false; };
 
   const cards = [...CLIENTS, ...CLIENTS, ...CLIENTS];
-  const paused = pausedRef.current || !!selected;
+  const paused = pausedRef.current;
 
   return (
     <div style={{ width:"100%", display:"flex", flexDirection:"column", justifyContent:"flex-start", height:"100%", paddingTop: mobile ? "0" : "60px", gap: mobile ? "32px" : "60px" }}>
@@ -235,10 +224,8 @@ function ClientsBelt({ accent, steel, text, bg, mode, mobile }) {
                 const y = OT - CH - 6;
                 return (
                   <g key={i}
-                    onClick={() => setSelected(c)}
                     onMouseEnter={handleCardEnter}
                     onMouseLeave={handleCardLeave}
-                    style={{ cursor:"pointer" }}
                   >
                     <rect x={x} y={y} width={CW} height={CH} rx="2"
                       fill={c.color+"18"} stroke={c.color+"66"} strokeWidth="1" />
@@ -301,59 +288,6 @@ function ClientsBelt({ accent, steel, text, bg, mode, mobile }) {
           ))}
         </svg>
       </div>
-
-      {/* Modal */}
-      {selected && (
-        <div onClick={closeModal} {...stopTouch} style={{
-          position:"fixed", inset:0, zIndex:200,
-          background:"rgba(0,0,0,0.7)",
-          display:"flex", alignItems:"center", justifyContent:"center",
-          cursor:"pointer",
-        }}>
-          <div onClick={e => e.stopPropagation()} style={{
-            background:modalBg, border:`1px solid ${selected.color}66`,
-            padding: mobile ? "32px 22px 24px" : "36px 40px", maxWidth:"420px", width:"90%",
-            position:"relative", cursor:"default",
-          }}>
-            {[[0,0],[1,0],[0,1],[1,1]].map(([r,b],i) => (
-              <div key={i} style={{
-                position:"absolute",
-                top:b===0?0:"auto", bottom:b===1?0:"auto",
-                left:r===0?0:"auto", right:r===1?0:"auto",
-                width:"16px", height:"16px",
-                borderTop:    b===0?`2px solid ${selected.color}`:"none",
-                borderBottom: b===1?`2px solid ${selected.color}`:"none",
-                borderLeft:   r===0?`2px solid ${selected.color}`:"none",
-                borderRight:  r===1?`2px solid ${selected.color}`:"none",
-              }}/>
-            ))}
-            <button onClick={closeModal} aria-label="Cerrar" style={{
-              position:"absolute", top:"14px", right:"14px",
-              width:"26px", height:"26px", display:"flex", alignItems:"center", justifyContent:"center",
-              background:"transparent", border:`1px solid ${selected.color}55`,
-              color:selected.color, fontFamily:"'Courier New', monospace", fontSize: mobile ? "22px" : "14px",
-              lineHeight:1, cursor:"pointer",
-            }}>×</button>
-            <div style={{
-              width:"60px", height:"60px", borderRadius:"50%",
-              background:`${selected.color}22`, border:`2px solid ${selected.color}88`,
-              display:"flex", alignItems:"center", justifyContent:"center",
-              fontFamily:"'Courier New', monospace", fontSize:"18px", fontWeight:"bold",
-              color:selected.color, marginBottom:"20px",
-            }}>{selected.letter}</div>
-            <div style={{ fontFamily:"'Courier New', monospace", fontSize:"10px", letterSpacing:"0.2em", color:selected.color, marginBottom:"6px", textTransform:"uppercase" }}>Cliente</div>
-            <h2 style={{ fontFamily:"Georgia, serif", fontSize:"28px", fontWeight:"normal", color:headingColor, margin:"0 0 16px", letterSpacing:"-0.02em" }}>{selected.name}</h2>
-            <div style={{ width:"36px", height:"1.5px", background:selected.color, marginBottom:"16px" }}/>
-            {selected.desc && <p style={{ fontFamily:"'Courier New', monospace", fontSize:"12px", color:bodyDim, lineHeight:"1.8", margin:"0 0 24px", letterSpacing:"0.02em" }}>{selected.desc}</p>}
-            <button onClick={closeModal} style={{
-              background:"transparent", border:`1px solid ${selected.color}66`,
-              color:selected.color, padding:"8px 20px",
-              fontFamily:"'Courier New', monospace", fontSize:"10px",
-              letterSpacing:"0.15em", cursor:"pointer", textTransform:"uppercase",
-            }}>Cerrar</button>
-          </div>
-        </div>
-      )}
 
       {/* Footer */}
       <div style={{ fontFamily:"'Courier New', monospace", fontSize:"11px", color:steel, letterSpacing:"0.1em", opacity:0.5, display:"flex", gap:"1.5rem" }}>
@@ -713,7 +647,7 @@ const TOTAL = 8;
 const FLOOR_HEIGHT = 220;
 const ANIM_MS = 850;
 const WIDE_FLOORS = new Set([1, 2, 3, 4, 5, 6]); // Viviendas, Edificios, Naves, Patologías, Obras especiales, Clientes
-const SLOGAN = "Estructura, cálculo y confianza.";
+const SLOGAN = "Ingeniería que sostiene el futuro.";
 
 // ─── Utilidades de color: derivan la paleta clara de cada piso a partir de
 // su acento, mezclando hacia blanco/negro en vez de codear ~30 colores a mano.
@@ -735,7 +669,7 @@ const floors = [
   { number: 6, label: "PISO 6",  title: "Edificios",                subtitle: "Estructuras en altura",            description: "Diseño estructural para edificios en altura. Sistemas de hormigón armado y acero que cumplen con las máximas exigencias sísmicas y normativas vigentes.", accent: "#5a9ab0", bg: "#05090e", text: "#d8eef5", steel: "#2a5a6a" },
   { number: 5, label: "PISO 5",  title: "Naves industriales",       lines: ["NAVES", "INDUSTRIALES"],        subtitle: "Galpones y estructuras metálicas", description: "Galpones, depósitos y plantas industriales. Estructuras metálicas livianas y pesadas diseñadas para maximizar la funcionalidad y minimizar los costos.", accent: "#9a9a7a", bg: "#090906", text: "#f0f0e0", steel: "#5a5a3a" },
   { number: 4, label: "PISO 4",  title: "Patologías estructurales", lines: ["PATOLOGÍAS", "ESTRUCTURALES"],  subtitle: "Diagnóstico estructural",          description: "Diagnóstico y reparación de estructuras dañadas. Relevamos, analizamos y proponemos soluciones para edificios con problemas estructurales.", accent: "#7ab87a", bg: "#050e05", text: "#d8f5d8", steel: "#2a5a2a" },
-  { number: 3, label: "PISO 3",  title: "Obras especiales",         lines: ["OBRAS", "ESPECIALES"],          subtitle: "Proyectos fuera de lo convencional", description: "Cálculo y proyecto de estructuras atípicas: tanques, silos, chimeneas, muros de contención y fundaciones especiales para equipos e instalaciones singulares.", accent: "#c85a5a", bg: "#0e0505", text: "#f5d8d8", steel: "#5a2a2a" },
+  { number: 3, label: "PISO 3",  title: "Obras especiales",         lines: ["OBRAS", "ESPECIALES"],          subtitle: "Obras industriales y viales", description: "Cálculo y proyecto de estructuras atípicas: tanques, silos, chimeneas, muros de contención y fundaciones especiales para equipos e instalaciones singulares.", accent: "#c85a5a", bg: "#0e0505", text: "#f5d8d8", steel: "#5a2a2a" },
   { number: 2, label: "PISO 2",  title: "Clientes",                 subtitle: "Quienes confían en nosotros",      description: "Empresas que eligen rigor, precisión y experiencia para sus proyectos más exigentes.", accent: "#8a7ac8", bg: "#07060e", text: "#e4d8f5", steel: "#3a3a6a" },
   { number: 1, label: "P. BAJA", title: "Contacto",                 subtitle: "Tu proyecto empieza aquí",        description: "Estudio de ingeniería con más de 20 años de experiencia. Contanos tu desafío y lo convertimos en estructura.", accent: "#c0c0c0", bg: "#080808", text: "#f5f5f5", steel: "#5a5a5a" },
 ];
@@ -1378,22 +1312,16 @@ export default function App() {
               {floor.title === "Inicio" ? (
                 <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
                   {/* fila fantasma: misma altura que la frase real, para que el logo quede centrado entre las barras en vez de todo el bloque */}
-                  <div aria-hidden="true" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px", marginBottom:"1.4rem", visibility:"hidden" }}>
+                  <div aria-hidden="true" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px", marginBottom:"1.2rem", visibility:"hidden" }}>
                     <div style={{ width:"36px", height:"1.5px" }}/>
                     <span style={{ fontFamily:"Georgia, serif", fontStyle:"italic", fontSize: mobile ? "15px" : "18px", letterSpacing:"0.01em" }}>{SLOGAN}</span>
                     <div style={{ width:"36px", height:"1.5px" }}/>
                   </div>
-                  <div style={{
-                    width: mobile ? "clamp(260px, 78vw, 440px)" : "clamp(360px, 46vw, 760px)", aspectRatio: "1536 / 500",
-                    WebkitMaskImage: "url(/logo-final.png)", maskImage: "url(/logo-final.png)",
-                    WebkitMaskSize: "contain", maskSize: "contain",
-                    WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
-                    WebkitMaskPosition: "center", maskPosition: "center",
-                    background: "linear-gradient(135deg, #ffffff 0%, #b2b2b8 14%, #5c5c62 26%, #e8e8ec 36%, #3a3a3e 48%, #f5f5f8 60%, #4a4a50 72%, #d8d8dc 84%, #ffffff 100%)",
-                    backgroundSize: "260% 260%",
-                    animation: "metalShine 7s ease-in-out infinite",
+                  <img src="/logo-metal.png" alt="IOCA" style={{
+                    width: mobile ? "clamp(260px, 78vw, 440px)" : "clamp(360px, 46vw, 760px)",
+                    height: "auto",
                     filter: "drop-shadow(0 2px 0 rgba(255,255,255,0.5)) drop-shadow(0 -2px 0 rgba(0,0,0,0.6)) drop-shadow(4px 7px 6px rgba(0,0,0,0.65)) drop-shadow(-2px -2px 2px rgba(255,255,255,0.45))",
-                    marginBottom: "1.4rem",
+                    marginBottom: "2.4rem",
                   }}/>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px" }}>
                     <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
@@ -1528,7 +1456,6 @@ export default function App() {
         @keyframes enterDown { from{opacity:0;transform:translateY(-50px)} to{opacity:1;transform:translateY(0)} }
         @keyframes exitDown  { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(50px)} }
         @keyframes progress  { from{width:0%} to{width:100%} }
-        @keyframes metalShine { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
         button:focus { outline:none; }
       `}</style>
     </div>
