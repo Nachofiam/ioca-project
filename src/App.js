@@ -1012,33 +1012,46 @@ export default function App() {
   const animating  = useRef(false);
   const contentRef = useRef(null);
   const panelRef   = useRef(null);
+  const inicioColRef = useRef(null);
 
   useEffect(() => {
     try { localStorage.setItem("ioca-theme", mode); } catch { /* almacenamiento no disponible */ }
   }, [mode]);
 
-  // Centra la placa de hormigon exactamente entre las dos vigas horizontales del
-  // fondo (misma formula de proyeccion que usa SteelWorld: scale = max(vw/1400, vh/800),
-  // punto medio en espacio de viewBox = 390 => offset de 10*scale respecto al centro vertical).
+  // Apoya los soportes de las esquinas de la placa sobre las dos vigas horizontales del
+  // fondo. Misma proyeccion que SteelWorld (viewBox 1400x800, slice): las vigas quedan en
+  // Y=280 y Y=500 del viewBox -> en pantalla: vh/2 + scale*(Y-400).
   useLayoutEffect(() => {
     if (display !== 0) return; // "Inicio" es display 0
-    const el = panelRef.current;
-    if (!el) return;
+    const panel = panelRef.current, column = inicioColRef.current;
+    if (!panel || !column) return;
 
-    const recenter = () => {
-      el.style.transform = "";
-      const rect = el.getBoundingClientRect();
+    // borde exterior del marco dentro de la imagen (px de 622 de alto); arriba hay la etiqueta "PLACA 01"
+    const IMG_H = 622, FRAME_TOP = 63, FRAME_BOTTOM = 616;
+
+    const place = () => {
       const vw = window.innerWidth, vh = window.innerHeight;
       const scale = Math.max(vw / 1400, vh / 800);
-      const targetY = vh / 2 - 10 * scale;
-      const currentCenterY = rect.top + rect.height / 2;
-      const delta = targetY - currentCenterY;
-      el.style.transform = `translateY(${delta}px)`;
+      // cara superior de la viga de arriba y cara inferior de la viga de abajo (vigas de 20 unidades de alto)
+      const topEdge = vh / 2 + scale * (280 - 10 - 400);
+      const bottomEdge = vh / 2 + scale * (500 + 10 - 400);
+      const h = (bottomEdge - topEdge) * IMG_H / (FRAME_BOTTOM - FRAME_TOP);
+      column.style.transform = "";
+      panel.style.height = `${h}px`;
+      // descontar la animacion de entrada del piso (translateY) que puede estar en curso
+      let animY = 0;
+      for (let n = column.parentElement; n; n = n.parentElement) {
+        const t = getComputedStyle(n).transform;
+        if (t && t !== "none") animY += new DOMMatrixReadOnly(t).m42;
+      }
+      const naturalTop = panel.getBoundingClientRect().top - animY;
+      const targetTop = topEdge - FRAME_TOP / IMG_H * h;
+      column.style.transform = `translateY(${targetTop - naturalTop}px)`;
     };
 
-    recenter();
-    window.addEventListener("resize", recenter);
-    return () => window.removeEventListener("resize", recenter);
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
   }, [display, mobile, mode]);
 
   const go = useCallback((next) => {
@@ -1322,12 +1335,17 @@ export default function App() {
               )}
 
               {floor.title === "Inicio" ? (
-                <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
-                  <div ref={panelRef} style={{ marginBottom: "clamp(1.6rem, 4.5vh, 3.2rem)" }}>
+                <div ref={inicioColRef} style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
+                  <div ref={panelRef} style={{
+                    display: "flex", justifyContent: "center",
+                    marginBottom: "clamp(1.6rem, 4.5vh, 3.2rem)",
+                  }}>
                     <img src="/logo-concrete-framed.png" alt="IOCA - Ingeniería IOCA" style={{
                       display: "block",
-                      width: mobile ? "clamp(280px, 80vw, 420px)" : "clamp(420px, 42vw, 680px)",
-                      height: "auto",
+                      height: "100%",
+                      width: "auto",
+                      maxWidth: mobile ? "92vw" : "calc(100vw - 380px)",
+                      objectFit: "contain",
                       boxShadow: "0 12px 28px rgba(0,0,0,0.55)",
                     }}/>
                   </div>
