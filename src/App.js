@@ -1314,7 +1314,6 @@ export default function App() {
                   <img src="/logo-metal.png" alt="IOCA" style={{
                     width: mobile ? "clamp(260px, 78vw, 440px)" : "clamp(360px, 46vw, 760px)",
                     height: "auto",
-                    filter: "drop-shadow(0 2px 0 rgba(255,255,255,0.5)) drop-shadow(0 -2px 0 rgba(0,0,0,0.6)) drop-shadow(4px 7px 6px rgba(0,0,0,0.65)) drop-shadow(-2px -2px 2px rgba(255,255,255,0.45))",
                     marginBottom: "clamp(1.6rem, 4.5vh, 3.2rem)",
                   }}/>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px" }}>
