@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import ProjectModelViewer from "./ProjectModelViewer";
 import ContactForm from "./ContactForm";
 
@@ -476,6 +476,13 @@ const PATOLOGIAS_DATA = [
 
 // Fuente: Contenido WEB - Version D.xlsx, Hoja1, filas 35–40.
 const OBRAS_ESPECIALES_DATA = [
+  { cliente: "Premoldeados de Argentina", obra: "Ferroviarias", ubicacion: "Varios", model: "premoldeados-pan", modelVariants: [
+    { model: "premoldeados-pan", label: "PAN" },
+    { model: "premoldeados-durmiente", label: "Durmiente" },
+    { model: "premoldeados-durmiente-fijacion", label: "Durmiente con fijación" },
+    { model: "premoldeados-bibloque", label: "Bibloque" },
+    { model: "premoldeados-canteros", label: "Canteros" },
+  ] },
   { cliente: "Nautico Cazal", obra: "Tablestacado", trabajo: "Verificación de estabilidad de talud", images: ["/images/obras/nautico-cazal-1.jpg"] },
   { cliente: "Kronos / YPF", obra: "Derrik", ubicacion: "Ensenada, Complejo Industrial La Plata", model: "derrik" },
   { cliente: "CIMHE", obra: "Verificación tanque elevado existente", images: ["/images/obras/cimhe-1.jpg", "/images/obras/cimhe-2.jpg"] },
@@ -1011,48 +1018,10 @@ export default function App() {
   const touchY     = useRef(null);
   const animating  = useRef(false);
   const contentRef = useRef(null);
-  const panelRef   = useRef(null);
-  const inicioColRef = useRef(null);
 
   useEffect(() => {
     try { localStorage.setItem("ioca-theme", mode); } catch { /* almacenamiento no disponible */ }
   }, [mode]);
-
-  // Apoya los soportes de las esquinas de la placa sobre las dos vigas horizontales del
-  // fondo. Misma proyeccion que SteelWorld (viewBox 1400x800, slice): las vigas quedan en
-  // Y=280 y Y=500 del viewBox -> en pantalla: vh/2 + scale*(Y-400).
-  useLayoutEffect(() => {
-    if (display !== 0) return; // "Inicio" es display 0
-    const panel = panelRef.current, column = inicioColRef.current;
-    if (!panel || !column) return;
-
-    // borde exterior del marco dentro de la imagen (px de 622 de alto); arriba hay la etiqueta "PLACA 01"
-    const IMG_H = 622, FRAME_TOP = 63, FRAME_BOTTOM = 616;
-
-    const place = () => {
-      const vw = window.innerWidth, vh = window.innerHeight;
-      const scale = Math.max(vw / 1400, vh / 800);
-      // cara superior de la viga de arriba y cara inferior de la viga de abajo (vigas de 20 unidades de alto)
-      const topEdge = vh / 2 + scale * (280 - 10 - 400);
-      const bottomEdge = vh / 2 + scale * (500 + 10 - 400);
-      const h = (bottomEdge - topEdge) * IMG_H / (FRAME_BOTTOM - FRAME_TOP);
-      column.style.transform = "";
-      panel.style.height = `${h}px`;
-      // descontar la animacion de entrada del piso (translateY) que puede estar en curso
-      let animY = 0;
-      for (let n = column.parentElement; n; n = n.parentElement) {
-        const t = getComputedStyle(n).transform;
-        if (t && t !== "none") animY += new DOMMatrixReadOnly(t).m42;
-      }
-      const naturalTop = panel.getBoundingClientRect().top - animY;
-      const targetTop = topEdge - FRAME_TOP / IMG_H * h;
-      column.style.transform = `translateY(${targetTop - naturalTop}px)`;
-    };
-
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [display, mobile, mode]);
 
   const go = useCallback((next) => {
     if (animating.current || next < 0 || next >= TOTAL) return;
@@ -1335,20 +1304,19 @@ export default function App() {
               )}
 
               {floor.title === "Inicio" ? (
-                <div ref={inicioColRef} style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
-                  <div ref={panelRef} style={{
-                    display: "flex", justifyContent: "center",
-                    marginBottom: "clamp(1.6rem, 4.5vh, 3.2rem)",
-                  }}>
-                    <img src="/logo-concrete-framed.png" alt="IOCA - Ingeniería IOCA" style={{
-                      display: "block",
-                      height: "100%",
-                      width: "auto",
-                      maxWidth: mobile ? "92vw" : "calc(100vw - 380px)",
-                      objectFit: "contain",
-                      boxShadow: "0 12px 28px rgba(0,0,0,0.55)",
-                    }}/>
+                <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
+                  {/* fila fantasma: misma altura que la frase real, para que el logo quede centrado entre las barras en vez de todo el bloque */}
+                  <div aria-hidden="true" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px", marginBottom:"clamp(0.8rem, 2vh, 1.6rem)", visibility:"hidden" }}>
+                    <div style={{ width:"36px", height:"1.5px" }}/>
+                    <span style={{ fontFamily:"Georgia, serif", fontStyle:"italic", fontSize: mobile ? "15px" : "18px", letterSpacing:"0.01em" }}>{SLOGAN}</span>
+                    <div style={{ width:"36px", height:"1.5px" }}/>
                   </div>
+                  <img src="/logo-metal.png" alt="IOCA" style={{
+                    width: mobile ? "clamp(260px, 78vw, 440px)" : "clamp(360px, 46vw, 760px)",
+                    height: "auto",
+                    filter: "drop-shadow(0 2px 0 rgba(255,255,255,0.5)) drop-shadow(0 -2px 0 rgba(0,0,0,0.6)) drop-shadow(4px 7px 6px rgba(0,0,0,0.65)) drop-shadow(-2px -2px 2px rgba(255,255,255,0.45))",
+                    marginBottom: "clamp(1.6rem, 4.5vh, 3.2rem)",
+                  }}/>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px" }}>
                     <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
                     <span style={{
