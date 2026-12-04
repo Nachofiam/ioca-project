@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import ProjectModelViewer from "./ProjectModelViewer";
 import ContactForm from "./ContactForm";
 
@@ -1011,10 +1011,35 @@ export default function App() {
   const touchY     = useRef(null);
   const animating  = useRef(false);
   const contentRef = useRef(null);
+  const panelRef   = useRef(null);
 
   useEffect(() => {
     try { localStorage.setItem("ioca-theme", mode); } catch { /* almacenamiento no disponible */ }
   }, [mode]);
+
+  // Centra la placa de hormigon exactamente entre las dos vigas horizontales del
+  // fondo (misma formula de proyeccion que usa SteelWorld: scale = max(vw/1400, vh/800),
+  // punto medio en espacio de viewBox = 390 => offset de 10*scale respecto al centro vertical).
+  useLayoutEffect(() => {
+    if (display !== 0) return; // "Inicio" es display 0
+    const el = panelRef.current;
+    if (!el) return;
+
+    const recenter = () => {
+      el.style.transform = "";
+      const rect = el.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const scale = Math.max(vw / 1400, vh / 800);
+      const targetY = vh / 2 - 10 * scale;
+      const currentCenterY = rect.top + rect.height / 2;
+      const delta = targetY - currentCenterY;
+      el.style.transform = `translateY(${delta}px)`;
+    };
+
+    recenter();
+    window.addEventListener("resize", recenter);
+    return () => window.removeEventListener("resize", recenter);
+  }, [display, mobile, mode]);
 
   const go = useCallback((next) => {
     if (animating.current || next < 0 || next >= TOTAL) return;
@@ -1096,19 +1121,6 @@ export default function App() {
         background: `radial-gradient(ellipse 60% 70% at 55% 50%, transparent 20%, ${floor.bg}c0 100%)`,
         transition: "background 0.9s ease",
       }} />
-
-      {floor.title === "Inicio" && (
-        <div style={{
-          position: "fixed", top: mobile ? "92px" : "190px", left: mobile ? 0 : "310px", right: 0,
-          display: "flex", justifyContent: "center", gap: "1.5rem", zIndex: 20, pointerEvents: "none",
-          fontFamily: "'Courier New', monospace", fontSize: "10px",
-          color: floor.steel, letterSpacing: "0.12em", opacity: 0.5,
-        }}>
-          <span>NIV. {String(floor.number).padStart(2,"0")}</span>
-          <span>+{(floor.number*3.5).toFixed(2)} m</span>
-          <span>COTA ±0.00</span>
-        </div>
-      )}
 
       {mobile ? (
         <>
@@ -1311,18 +1323,14 @@ export default function App() {
 
               {floor.title === "Inicio" ? (
                 <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", width:"100%" }}>
-                  {/* fila fantasma: misma altura que la frase real, para que el logo quede centrado entre las barras en vez de todo el bloque */}
-                  <div aria-hidden="true" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px", marginBottom:"1.2rem", visibility:"hidden" }}>
-                    <div style={{ width:"36px", height:"1.5px" }}/>
-                    <span style={{ fontFamily:"Georgia, serif", fontStyle:"italic", fontSize: mobile ? "15px" : "18px", letterSpacing:"0.01em" }}>{SLOGAN}</span>
-                    <div style={{ width:"36px", height:"1.5px" }}/>
+                  <div ref={panelRef} style={{ marginBottom: "clamp(1.6rem, 4.5vh, 3.2rem)" }}>
+                    <img src="/logo-concrete-framed.png" alt="IOCA - Ingeniería IOCA" style={{
+                      display: "block",
+                      width: mobile ? "clamp(280px, 80vw, 420px)" : "clamp(420px, 42vw, 680px)",
+                      height: "auto",
+                      boxShadow: "0 12px 28px rgba(0,0,0,0.55)",
+                    }}/>
                   </div>
-                  <img src="/logo-metal.png" alt="IOCA" style={{
-                    width: mobile ? "clamp(260px, 78vw, 440px)" : "clamp(360px, 46vw, 760px)",
-                    height: "auto",
-                    filter: "drop-shadow(0 2px 0 rgba(255,255,255,0.5)) drop-shadow(0 -2px 0 rgba(0,0,0,0.6)) drop-shadow(4px 7px 6px rgba(0,0,0,0.65)) drop-shadow(-2px -2px 2px rgba(255,255,255,0.45))",
-                    marginBottom: "2.4rem",
-                  }}/>
                   <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"10px" }}>
                     <div style={{ width:"36px", height:"1.5px", background:floor.accent }}/>
                     <span style={{
